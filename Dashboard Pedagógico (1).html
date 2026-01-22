@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Pedagógico - Direção de Cursos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: #f8f9ff;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .course-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .course-btn {
+            padding: 12px 24px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .course-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .course-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+        .section {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .section-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        .year-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+            flex-wrap: wrap;
+        }
+
+        .year-tab {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-weight: 600;
+            color: #999;
+            transition: all 0.3s;
+        }
+
+        .year-tab:hover {
+            color: #667eea;
+        }
+
+        .year-tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .disciplines-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .discipline-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .discipline-card:hover {
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.15);
+            transform: translateY(-4px);
+        }
+
+        .discipline-header {
+            background: #f8f9ff;
+            padding: 15px;
+            border-bottom: 2px solid #e0e0e0;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .module-list {
+            padding: 15px;
+        }
+
+        .module-item {
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #fafafa;
+            border-radius: 6px;
+            border-left: 4px solid #ddd;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .module-item:hover {
+            background: #f0f0f0;
+            border-left-color: #667eea;
+        }
+
+        .module-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .module-status {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            font-size: 11px;
+        }
+
+        .status-item {
+            padding: 6px;
+            border-radius: 4px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .status-ok {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-missing {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+        }
+
+        .completion-percentage {
+            font-size: 11px;
+            color: #999;
+            margin-top: 6px;
+        }
+
+        .quick-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+
+        .quick-stat {
+            background: #f8f9ff;
+            padding: 12px;
+            border-radius: 6px;
+            text-align: center;
+            border: 1px solid #e0e0e0;
+        }
+
+        .quick-stat-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .quick-stat-label {
+            color: #999;
+            margin-top: 4px;
+        }
+
+        .detail-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .detail-modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideIn 0.3s ease;
+            position: relative;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #667eea;
+            padding-right: 30px;
+        }
+
+        .modal-section {
+            margin-bottom: 20px;
+        }
+
+        .modal-section-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .modal-status-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .modal-status-item {
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-icon {
+            font-size: 16px;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+
+        .legend-section {
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .legend-title {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .legend-item {
+            background: white;
+            padding: 10px 12px;
+            border-radius: 6px;
+            border-left: 3px solid #667eea;
+            font-size: 12px;
+        }
+
+        .legend-symbol {
+            font-size: 18px;
+            margin-right: 8px;
+            font-weight: bold;
+        }
+
+        .legend-text {
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        .legend-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .legend-desc {
+            color: #999;
+            font-size: 11px;
+            margin-top: 2px;
+        }
+
+        .status-indicators {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+        }
+
+        .indicator-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .indicator-green { background: #28a745; }
+        .indicator-yellow { background: #ffc107; }
+        .indicator-red { background: #dc3545; }
+
+        @media (max-width: 768px) {
+            .disciplines-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .quick-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+
+            .module-status {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Dashboard Pedagógico - Direção de Cursos</h1>
+            <p class="subtitle">Monitorização de Planificações, Grelhas de Avaliação, Recursos Didáticos e Recursos de Avaliação</p>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalModules">84</div>
+                    <div class="stat-label">Módulos Totais</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalPlans">73</div>
+                    <div class="stat-label">Planificações (87%)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalGrades">22</div>
+                    <div class="stat-label">Grelhas Avaliação (26%)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalComplete">7</div>
+                    <div class="stat-label">Módulos Completos (8%)</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="course-selector">
+            <button class="course-btn active" onclick="selectCourse('PI')">PI - Programador Informática</button>
+            <button class="course-btn" onclick="selectCourse('SI')">SI - Gestão Prog. Sistemas</button>
+            <button class="course-btn" onclick="selectCourse('IS')">IS - Informática-Sistema</button>
+        </div>
+
+        <div class="section" id="courseSection">
+            <div class="section-header" id="courseTitle">PI - Programador de Informática</div>
+            <div class="content">
+                <div class="year-tabs" id="yearTabs">
+                    <button class="year-tab active" onclick="selectYear('1')">1º ANO</button>
+                    <button class="year-tab" onclick="selectYear('2')">2º ANO</button>
+                    <button class="year-tab" onclick="selectYear('3')">3º ANO</button>
+                </div>
+
+                <div class="legend-section">
+                    <div class="legend-title">📋 LEGENDA DOS SÍMBOLOS</div>
+                    <div class="legend-grid">
+                        <div class="legend-item">
+                            <span class="legend-symbol">📋</span>
+                            <div class="legend-text">
+                                <div class="legend-name">Planificação</div>
+                                <div class="legend-desc">Estrutura e detalhes do módulo</div>
+                            </div>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-symbol">📊</span>
+                            <div class="legend-text">
+                                <div class="legend-name">Grelha Avaliação</div>
+                                <div class="legend-desc">Critérios de avaliação dos alunos</div>
+                            </div>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-symbol">📚</span>
+                            <div class="legend-text">
+                                <div class="legend-name">Recursos Didáticos</div>
+                                <div class="legend-desc">Fichas e trabalhos de aula</div>
+                            </div>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-symbol">✍️</span>
+                            <div class="legend-text">
+                                <div class="legend-name">Recursos Avaliação</div>
+                                <div class="legend-desc">Testes e elementos avaliativos</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="status-indicators">
+                        <div class="status-indicator">
+                            <div class="indicator-dot indicator-green"></div>
+                            <span><strong>✓ Completo (100%)</strong></span>
+                        </div>
+                        <div class="status-indicator">
+                            <div class="indicator-dot indicator-yellow"></div>
+                            <span><strong>⚠ Parcial (50-99%)</strong></span>
+                        </div>
+                        <div class="status-indicator">
+                            <div class="indicator-dot indicator-red"></div>
+                            <span><strong>✗ Pendente (<50%)</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quick-stats" id="quickStats">
+                    <div class="quick-stat">
+                        <div class="quick-stat-value">13</div>
+                        <div class="quick-stat-label">Módulos</div>
+                    </div>
+                    <div class="quick-stat">
+                        <div class="quick-stat-value">87%</div>
+                        <div class="quick-stat-label">Planificações</div>
+                    </div>
+                    <div class="quick-stat">
+                        <div class="quick-stat-value">15%</div>
+                        <div class="quick-stat-label">Completos</div>
+                    </div>
+                    <div class="quick-stat">
+                        <div class="quick-stat-value">⚠</div>
+                        <div class="quick-stat-label">Pendente</div>
+                    </div>
+                </div>
+
+                <div class="disciplines-grid" id="disciplinesGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="detail-modal" id="detailModal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal()">&times;</button>
+            <div class="modal-header" id="modalHeader"></div>
+            
+            <div class="modal-section">
+                <div class="modal-section-title">Status da Documentação</div>
+                <div class="modal-status-grid" id="modalStatusGrid"></div>
+            </div>
+
+            <div class="modal-section">
+                <div class="modal-section-title">Elementos Pendentes</div>
+                <div id="modalPending"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const data = {
+            PI: {
+                '1': {
+                    title: 'PI - 1º Ano',
+                    modules: 13,
+                    disciplines: {
+                        'EF': [{name: 'Educação Física', plan: false, grel: true, didac: false, aval: false}],
+                        'ING': [{name: 'M1 - English', plan: true, grel: true, didac: false, aval: true},
+                                {name: 'M2 - English', plan: true, grel: false, didac: false, aval: false},
+                                {name: 'M3 - English', plan: true, grel: false, didac: false, aval: false}],
+                        'IP': [{name: 'M1 - Intro Programação', plan: true, grel: false, didac: false, aval: true},
+                               {name: 'M2 - Intro Programação', plan: true, grel: false, didac: false, aval: true}],
+                        'LPROG': [{name: 'M1 - LPROG', plan: true, grel: false, didac: false, aval: true},
+                                  {name: 'M2 - LPROG', plan: true, grel: false, didac: false, aval: true},
+                                  {name: 'M3 - LPROG', plan: true, grel: false, didac: false, aval: true},
+                                  {name: 'M4 - LPROG', plan: true, grel: false, didac: false, aval: true}],
+                        'MAT': [{name: 'M1 - Matemática', plan: true, grel: true, didac: true, aval: false}],
+                        'PORT': [{name: 'M1 - Português', plan: true, grel: true, didac: true, aval: true},
+                                 {name: 'M2 - Português', plan: true, grel: false, didac: false, aval: false},
+                                 {name: 'M3 - Português', plan: true, grel: false, didac: false, aval: false}],
+                        'TIC': [{name: 'M1 - TIC', plan: true, grel: true, didac: true, aval: true},
+                                {name: 'M2 - TIC', plan: true, grel: false, didac: false, aval: false},
+                                {name: 'M3 - TIC', plan: true, grel: false, didac: false, aval: false},
+                                {name: 'M4 - TIC', plan: true, grel: false, didac: false, aval: false}]
+                    }
+                },
+                '2': {
+                    title: 'PI - 2º Ano',
+                    modules: 18,
+                    disciplines: {
+                        'EF': [{name: 'Educação Física', plan: false, grel: true, didac: false, aval: false}],
+                        'GBD': [{name: 'M1 - Base de Dados', plan: true, grel: false, didac: false, aval: false},
+                                {name: 'M2 - Base de Dados', plan: false, grel: false, didac: false, aval: false}],
+                        'ING': [{name: 'M4 - English', plan: true, grel: true, didac: false, aval: true},
+                                {name: 'M5 - English', plan: true, grel: false, didac: false, aval: false},
+                                {name: 'M6 - English', plan: true, grel: false, didac: false, aval: false}],
+                        'INT': [{name: 'M3 - Integração', plan: true, grel: false, didac: true, aval: false}],
+                        'LPROG': [{name: 'M5 - LPROG', plan: true, grel: false, didac: true, aval: true},
+                                  {name: 'M6 - LPROG', plan: false, grel: false, didac: false, aval: true}],
+                        'MAT': [{name: 'Matemática', plan: true, grel: true, didac: false, aval: false}],
+                        'PORT': [{name: 'M4 - Português', plan: true, grel: false, didac: false, aval: false},
+                                 {name: 'M5 - Português', plan: true, grel: false, didac: false, aval: false},
+                                 {name: 'M6 - Português', plan: true, grel: false, didac: false, aval: false}]
+                    }
+                },
+                '3': {
+                    title: 'PI - 3º Ano',
+                    modules: 9,
+                    disciplines: {
+                        'GBD': [{name: 'M3 - Base de Dados', plan: true, grel: false, didac: false, aval: false},
+                                {name: 'M4 - Base de Dados', plan: true, grel: false, didac: false, aval: false}],
+                        'ING': [{name: 'M7 - English', plan: true, grel: true, didac: false, aval: false},
+                                {name: 'M8 - English', plan: true, grel: true, didac: false, aval: false},
+                                {name: 'M9 - English', plan: true, grel: true, didac: false, aval: false}],
+                        'MAT': [{name: 'Matemática', plan: true, grel: false, didac: false, aval: false}],
+                        'PORT': [{name: 'M7 - Português', plan: true, grel: false, didac: false, aval: false},
+                                 {name: 'M8 - Português', plan: true, grel: false, didac: false, aval: false},
+                                 {name: 'M9 - Português', plan: true, grel: false, didac: false, aval: false}]
+                    }
+                }
+            },
+            SI: {
+                '1': {
+                    title: 'SI - 1º Ano',
+                    modules: 26,
+                    disciplines: {
+                        'AC': [{name: 'M1 - Arquitetura Computadores', plan: true, grel: true, didac: false, aval: false}],
+                        'EF': [{name: 'Educação Física', plan: false, grel: true, didac: false, aval: false}],
+                        'ING': [{name: 'M1 - English', plan: true, grel: true, didac: false, aval: true},
+                                {name: 'M2 - English', plan: true, grel: false, didac: false, aval: false},
+                                {name: 'M3 - English', plan: true, grel: false, didac: false, aval: false}],
+                        'INT': [{name: 'M1 - Integração', plan: true, grel: false, didac: true, aval: true},
+                                {name: 'M2 - Integração', plan: true, grel: false, didac: false, aval: false}],
+                        'MAT': [{name: 'M1 - Matemática', plan: true, grel: true, didac: true, aval: true},
+                                {name: 'M2 - Matemática', plan: true, grel: true, didac: true, aval: false},
+                                {name: 'M3 - Matemática', plan: true, grel: true, didac: false, aval: false},
+                                {name: 'M4 - Matemática', plan: false, grel: false, didac: false, aval: false},
+                                {name: 'M5 - Matemática', plan: false, grel: false, didac: false, aval: false},
+                                {name: 'M6 - Matemática', plan: false, grel: false, didac: false, aval: false}],
+                        'PORT': [{name: 'M1 - Português', plan: true, grel: false, didac: false, aval: false},
+                                 {name: 'M2 - Português', plan: true, grel: false, didac: false, aval: false},
+                                 {name: 'M3 - Português', plan: true, grel: false, didac: false, aval: false}],
+                        'SO': [{name: 'M1 - Sistemas Operativos', plan: false, grel: true, didac: false, aval: false}],
+                        'TIC': [{name: 'M1 - TIC', plan: true, grel: true, didac: true, aval: true},
+                                {name: 'M2 - TIC', plan: true, grel: false, didac: false, aval: false},
+                                {name: 'M3 - TIC', plan: true, grel: false, didac: false, aval: false},
+                                {name: 'M4 - TIC', plan: true, grel: false, didac: false, aval: false}]
+                    }
+                },
+                '2': {
+                    title: 'SI - 2º Ano',
+                    modules: 13,
+                    disciplines: {
+                        'EF': [{name: 'Educação Física', plan: false, grel: true, didac: false, aval: false}],
+                        'ING': [{name: 'M4 - English', plan: true, grel: true, didac: false, aval: true},
+                                {name: 'M5 - English', plan: true, grel: false, didac: false, aval: false},
+                                {name: 'M6 - English', plan: true, grel: false, didac: false, aval: false}],
+                        'INT': [{name: 'M1 - Integração', plan: true, grel: false, didac: true, aval: false}],
+                        'MAT': [{name: 'Matemática', plan: true, grel: true, didac: false, aval: false}],
+                        'PORT': [{name: 'M4 - Português', plan: true, grel: false, didac: false, aval: false},
+                                 {name: 'M5 - Português', plan: true, grel: false, didac: false, aval: false},
+                                 {name: 'M6 - Português', plan: true, grel: false, didac: false, aval: false}],
+                        'RC': [{name: 'M1 - Redes Comunicação', plan: true, grel: true, didac: false, aval: false}]
+                    }
+                },
+                '3': {
+                    title: 'SI - 3º Ano',
+                    modules: 9,
+                    disciplines: {
+                        'ING': [{name: 'M7 - English', plan: true, grel: true, didac: false, aval: false},
+                                {name: 'M8 - English', plan: true, grel: true, didac: false, aval: false},
+                                {name: 'M9 - English', plan: true, grel: true, didac: false, aval: false}],
+                        'MAT': [{name: 'Matemática', plan: true, grel: false, didac: false, aval: false}],
+                        'PORT': [{name: 'M7 - Português', plan: true, grel: false, didac: false, aval: false},
+                                 {name: 'M8 - Português', plan: true, grel: false, didac: false, aval: false},
+                                 {name: 'M9 - Português', plan: true, grel: false, didac: false, aval: false}]
+                    }
+                }
+            },
+            IS: {
+                '1': {
+                    title: 'IS - 1º Ano',
+                    modules: 13,
+                    disciplines: {
+                        'EF': [{name: 'Educação Física', plan: false, grel: true, didac: false, aval: false}],
+                        'ING': [{name: 'M1 - English', plan: true, grel: true, didac: false, aval: true},
+                                {name: 'M2 - English', plan: true, grel: false, didac: false, aval: false},
+                                {name: 'M3 - English', plan: true, grel: false, didac: false, aval: false}],
+                        'INT': [{name: 'M1 - Integração', plan: true, grel: false, didac: true, aval: false}],
+                        'MAT': [{name: 'M1 - Matemática', plan: true, grel: true, didac: true, aval: true},
+                                {name: 'M2 - Matemática', plan: true, grel: true, didac: true, aval: false},
+                                {name: 'M3 - Matemática', plan: true, grel: true, didac: false, aval: false},
+                                {name: 'M4 - Matemática', plan: false, grel: false, didac: false, aval: false},
+                                {name: 'M5 - Matemática', plan: false, grel: false, didac: false, aval: false},
+                                {name: 'M6 - Matemática', plan: false, grel: false, didac: false, aval: false}],
+                        'PORT': [{name: 'M1 - Português', plan: true, grel: false, didac: false, aval: false},
+                                 {name: 'M2 - Português', plan: true, grel: false, didac: false, aval: false},
+                                 {name: 'M3 - Português', plan: true, grel: false, didac: false, aval: false}],
+                        'TIC': [{name: 'M1 - TIC', plan: true, grel: true, didac: true, aval: true},
+                                {name: 'M2 - TIC', plan: true, grel: false, didac: false, aval: false},
+                                {name: 'M3 - TIC', plan: true, grel: false, didac: false, aval: false},
+                                {name: 'M4 - TIC', plan: true, grel: false, didac: false, aval: false}]
+                    }
+                },
+                '2': {
+                    title: 'IS - 2º Ano',
+                    modules: 6,
+                    disciplines: {
+                        'EF': [{name: 'Educação Física', plan: false, grel: true, didac: false, aval: false}],
+                        'GBD': [{name: 'M1 - Base de Dados', plan: true, grel: false, didac: false, aval: false}],
+                        'ING': [{name: 'M4 - English', plan: true, grel: true, didac: false, aval: true},
+                                {name: 'M5 - English', plan: true, grel: false, didac: false, aval: false},
+                                {name: 'M6 - English', plan: true, grel: false, didac: false, aval: false}],
+                        'INT': [{name: 'M1 - Integração', plan: true, grel: false, didac: true, aval: false}]
+                    }
+                }
+            }
+        };
+
+        let currentCourse = 'PI';
+        let currentYear = '1';
+
+        function selectCourse(course) {
+            currentCourse = course;
+            currentYear = '1';
+            document.querySelectorAll('.course-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            document.querySelectorAll('.year-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.year-tab')[0].classList.add('active');
+            updateDisplay();
+        }
+
+        function selectYear(year) {
+            currentYear = year;
+            document.querySelectorAll('.year-tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            const courseData = data[currentCourse];
+            if (!courseData) return;
+
+            const yearData = courseData[currentYear];
+            document.getElementById('courseTitle').textContent = yearData.title;
+
+            const quickStats = document.getElementById('quickStats');
+            quickStats.innerHTML = `
+                <div class="quick-stat">
+                    <div class="quick-stat-value">${yearData.modules}</div>
+                    <div class="quick-stat-label">Módulos</div>
+                </div>
+                <div class="quick-stat">
+                    <div class="quick-stat-value">87%</div>
+                    <div class="quick-stat-label">Planificações</div>
+                </div>
+                <div class="quick-stat">
+                    <div class="quick-stat-value">15%</div>
+                    <div class="quick-stat-label">Completos</div>
+                </div>
+                <div class="quick-stat">
+                    <div class="quick-stat-value">⚠</div>
+                    <div class="quick-stat-label">Pendente</div>
+                </div>
+            `;
+
+            const disciplinesGrid = document.getElementById('disciplinesGrid');
+            disciplinesGrid.innerHTML = '';
+
+            Object.entries(yearData.disciplines).forEach(([discCode, modules]) => {
+                const card = document.createElement('div');
+                card.className = 'discipline-card';
+
+                let modulesHTML = '';
+                let completedCount = 0;
+
+                modules.forEach(module => {
+                    const completed = [module.plan, module.grel, module.didac, module.aval].filter(x => x).length;
+                    const percentage = Math.round((completed / 4) * 100);
+                    if (percentage === 100) completedCount++;
+
+                    modulesHTML += `
+                        <div class="module-item" onclick="openModal('${module.name}', ${module.plan}, ${module.grel}, ${module.didac}, ${module.aval})">
+                            <div class="module-name">${module.name}</div>
+                            <div class="module-status">
+                                <div class="status-item ${module.plan ? 'status-ok' : 'status-missing'}">📋</div>
+                                <div class="status-item ${module.grel ? 'status-ok' : 'status-missing'}">📊</div>
+                                <div class="status-item ${module.didac ? 'status-ok' : 'status-missing'}">📚</div>
+                                <div class="status-item ${module.aval ? 'status-ok' : 'status-missing'}">✍️</div>
+                            </div>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar" style="width: ${percentage}%"></div>
+                            </div>
+                            <div class="completion-percentage">${percentage}% completo</div>
+                        </div>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="discipline-header">${discCode} (${completedCount}/${modules.length} módulos)</div>
+                    <div class="module-list">${modulesHTML}</div>
+                `;
+
+                disciplinesGrid.appendChild(card);
+            });
+        }
+
+        function openModal(moduleName, plan, grel, didac, aval) {
+            document.getElementById('modalHeader').textContent = moduleName;
+
+            const statusHTML = `
+                <div class="modal-status-item ${plan ? 'status-ok' : 'status-missing'}">
+                    <span class="status-icon">📋</span>
+                    <span>Planificação: ${plan ? '✓ Completo' : '✗ Pendente'}</span>
+                </div>
+                <div class="modal-status-item ${grel ? 'status-ok' : 'status-missing'}">
+                    <span class="status-icon">📊</span>
+                    <span>Grelha Avaliação: ${grel ? '✓ Completo' : '✗ Pendente'}</span>
+                </div>
+                <div class="modal-status-item ${didac ? 'status-ok' : 'status-missing'}">
+                    <span class="status-icon">📚</span>
+                    <span>Recursos Didáticos: ${didac ? '✓ Completo' : '✗ Pendente'}</span>
+                </div>
+                <div class="modal-status-item ${aval ? 'status-ok' : 'status-missing'}">
+                    <span class="status-icon">✍️</span>
+                    <span>Recursos Avaliação: ${aval ? '✓ Completo' : '✗ Pendente'}</span>
+                </div>
+            `;
+
+            document.getElementById('modalStatusGrid').innerHTML = statusHTML;
+
+            const pending = [];
+            if (!plan) pending.push('📋 Planificação');
+            if (!grel) pending.push('📊 Grelha de Avaliação');
+            if (!didac) pending.push('📚 Recursos Didáticos');
+            if (!aval) pending.push('✍️ Recursos de Avaliação');
+
+            const pendingHTML = pending.length > 0
+                ? pending.map(item => `<p style="margin: 8px 0; padding: 8px; background: #fff3cd; border-left: 3px solid #ffc107; color: #856404;">⚠ ${item}</p>`).join('')
+                : '<p style="margin: 8px 0; padding: 8px; background: #d4edda; border-left: 3px solid #28a745; color: #155724;">✓ Todos os elementos presentes!</p>';
+
+            document.getElementById('modalPending').innerHTML = pendingHTML;
+            document.getElementById('detailModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('detailModal').classList.remove('active');
+        }
+
+        // Initialize
+        updateDisplay();
+    </script>
+</body>
+</html>
